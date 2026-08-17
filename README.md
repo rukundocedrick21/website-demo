@@ -1,91 +1,105 @@
-# Eco E-Shopping
+# Sage Market
 
-A full e-commerce website built for the Mount Kigali University CAT 2 assignment.
-Black & yellow theme, 3 user roles (Admin, Seller, Customer), and 20+ pages.
+A full-stack e-commerce demo built with **Next.js 16 (App Router) + TypeScript
++ Tailwind CSS v4 + Convex**. Both the frontend and backend live inside this
+one Next.js project — Convex is the database and server-function layer,
+called directly from React components via `useQuery` / `useMutation`.
 
-## What's included
+## What's inside
 
-- **Home page** with featured products and category browsing
-- **Register / Login / Logout** with secure password hashing
-- **Products page** with search + category filter
-- **Product detail page** with customer reviews/comments
-- **Shopping cart + Buy Now / Checkout** flow for customers
-- **Customer dashboard** + order history
-- **Seller dashboard** + add / edit / delete their own products (with photo upload)
-- **Admin dashboard** + manage all users and all products
-- Pre-loaded sample products: Baseball gear, Socks, iPhones, T-Shirts, Pants, Shoes, Watches
+- **Storefront** — home page (hero, categories, best sellers, promo, testimonials),
+  product listing with category filter/search/sort, product detail page, cart, checkout.
+- **5 seeded demo accounts** — 1 seller (with an admin-style dashboard) and 4 buyers.
+  No passwords: pick an account on `/login` to switch identity instantly.
+- **Seller dashboard** (`/seller`) — stats overview, product CRUD (add / edit /
+  delete, with a built-in icon picker instead of image uploads), and order
+  management with status updates.
+- **Buyer flow** — add to cart, checkout with a shipping form, order history at `/orders`.
+- Design: a green / white / black palette with pastel category accents, one
+  font family (Plus Jakarta Sans) at varied weights, and icon-based product
+  art instead of stock photography — so the whole thing looks consistent and
+  never depends on external image links.
 
-## Step-by-step setup (XAMPP)
+## 1. Install dependencies
 
-1. **Copy the folder.** Copy the whole `cedric-e-shopping` folder into your XAMPP
-   `htdocs` folder, so it looks like: `C:\xampp\htdocs\cedric-e-shopping`
-   (on Mac: `/Applications/XAMPP/htdocs/cedric-e-shopping`)
-
-2. **Start Apache and MySQL** in the XAMPP Control Panel.
-
-3. **Create the database — this is the step that fixes your old error.**
-   - Open `http://localhost/phpmyadmin`
-   - Click **New** on the left to create a fresh, empty database (don't type a name here,
-     just click **Import** next — the SQL file creates the database for you)
-   - Click the **Import** tab (top menu, not inside a specific database)
-   - Click **Choose File**, select `database/schema.sql` from this project
-   - Click **Go**
-
-   This file creates the `cedric_eshop` database and **all tables first**
-   (`users`, `products`, `orders`, `order_items`, `comments`) **before** inserting
-   any sample data — so you will not get the
-   `Table 'products' doesn't exist` error again.
-
-4. **Open the site:** go to `http://localhost/cedric-e-shopping/`
-
-## Demo login accounts (already in the database)
-
-| Role     | Email                  | Password      |
-|----------|-------------------------|---------------|
-| Admin    | admin@eshop.com          | admin123      |
-| Seller   | seller@eshop.com         | seller123     |
-| Customer | customer@eshop.com       | customer123   |
-
-You can also register new Seller or Customer accounts from the Register page.
-
-## If phpMyAdmin still shows a connection error
-
-Open `includes/db_connect.php` and check these 4 lines match your MySQL setup
-(the defaults below are correct for a normal XAMPP install):
-
-```php
-$DB_HOST = "localhost";
-$DB_USER = "root";
-$DB_PASS = "";
-$DB_NAME = "cedric_eshop";
+```bash
+npm install
 ```
 
-## Putting this online (hosting)
+## 2. Connect Convex
 
-To host this on the internet later, you need:
-1. A hosting provider that supports **PHP + MySQL** (e.g. InfinityFree, 000webhost,
-   Hostinger, or a VPS).
-2. Upload all these files via FTP or the host's File Manager.
-3. Create a MySQL database on the host's control panel (e.g. cPanel), then import
-   `database/schema.sql` the same way you did in phpMyAdmin.
-4. Update `includes/db_connect.php` with the database host, username, password,
-   and database name your hosting provider gives you (these are usually different
-   from `localhost` / `root` once you're online).
-5. Point your domain to the folder where you uploaded the files.
+This project needs its own free Convex deployment (the backend can't be
+shared between users).
+
+```bash
+npx convex dev
+```
+
+The first run will:
+- open a browser window to log in / create a free Convex account
+- ask you to create a new project
+- generate `convex/_generated/` (required for the app to type-check and run)
+- write `NEXT_PUBLIC_CONVEX_URL` into `.env.local` automatically
+- push `convex/schema.ts` and all the functions in `convex/*.ts` to your deployment
+
+Leave this command running in its own terminal tab — it watches `convex/`
+and keeps your backend in sync while you develop.
+
+## 3. Run the app
+
+In a second terminal tab:
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## 4. Seed the demo data
+
+The database starts empty. Go to `/login` — if no accounts exist yet you'll
+see a **Seed demo data** button. Click it once to create:
+
+| Role   | Name           | Email                     |
+|--------|----------------|---------------------------|
+| Seller | Cedric Uwase   | seller@sagemarket.test    |
+| Buyer  | Aline Mutesi   | aline@sagemarket.test     |
+| Buyer  | Diane Ishimwe  | diane@sagemarket.test     |
+| Buyer  | Eric Bahati    | eric@sagemarket.test      |
+| Buyer  | Grace Uwimana  | grace@sagemarket.test     |
+
+...plus a 15-product catalog across Electronics, Fashion, Home & Kitchen,
+Beauty, Sports, and Accessories. (You can also trigger this manually from the
+Convex dashboard by running the `seed:seedDatabase` mutation.)
+
+Click any account card to "sign in" as that user — buyers land on the
+storefront, the seller lands on `/seller`.
 
 ## Project structure
 
 ```
-cedric-e-shopping/
-  database/schema.sql        <- import this first
-  includes/                  <- db connection, header, footer, helper functions
-  assets/css/style.css       <- black & yellow theme
-  assets/js/script.js
-  assets/images/             <- seller-uploaded product photos land here
-  index.php, login.php, register.php, logout.php
-  products.php, product_detail.php
-  cart.php, cart_add.php, cart_remove.php, checkout.php, order_success.php
-  customer/  (dashboard.php, my_orders.php)
-  seller/    (dashboard.php, add_product.php, my_products.php, edit_product.php, delete_product.php)
-  admin/     (dashboard.php, manage_users.php, delete_user.php, manage_products.php, delete_product.php)
+convex/
+  schema.ts       <- users, products, cartItems, orders tables
+  users.ts        <- list / getById
+  products.ts     <- list/filter, CRUD (used by the seller dashboard)
+  cart.ts         <- per-user cart: add, setQuantity, remove, clear
+  orders.ts       <- checkout, buyer history, seller order management
+  seed.ts         <- one-time demo data mutation
+src/
+  app/            <- routes (home, login, products, cart, checkout, orders, seller/*)
+  components/     <- header, footer, hero, product card, product visual, etc.
+  context/        <- current-user context (the account switcher)
+  lib/            <- category metadata, small utils
 ```
+
+## Notes
+
+- This is a teaching/demo project: the account switcher has no real
+  authentication or password hashing, and checkout doesn't touch a real
+  payment processor.
+- Product images are rendered as icon tiles (via `lucide-react`) colour-coded
+  by category, rather than photos — this keeps the UI fast, licence-free, and
+  consistent without depending on any external image host.
+- To deploy for real, run `npx convex deploy` for a production Convex
+  deployment, then deploy the Next.js app to any Next.js host (Vercel, etc.)
+  with `NEXT_PUBLIC_CONVEX_URL` set to your production Convex URL.
